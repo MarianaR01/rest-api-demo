@@ -15,21 +15,15 @@ import com.example.entities.Producto;
 public interface ProductoDao extends JpaRepository<Producto, Integer> {
 
     /**
-     * Vamos a necesitar tres metodos personalizados
-     * que traigan la presentacion en una sola consulta, que es mas eficiente, 
-     * que primero traer el producto y luego una subconsulta para traer la presentacion
-     * que es lo que por defecto ocurriría por haber establecido el fectType a LAZY
+     * Vamos a necesitar tres metodos personalizados que traigan la presentacion en una sola consulta, que es mas eficiente, que primero traer el producto y luego una subconsulta para traer la presentacion que es lo que por defecto ocurriría por haber establecido el fectType a LAZY
      * 
      * Y los metodos personalizados serian los siguientes:
      * 
      * 1- Recuperar los productos paginados, es decir, de 10 en 10, de 20 en 20, etc.
-     * 2- Recuperar los productos ordenados, sin paginacion. Ordenados por el nombre, 
-     *    por ejemplo, o cualquier otro criterio (stock, por ejemplo)
+     * 2- Recuperar los productos ordenados, sin paginacion. Ordenados por el nombre, por ejemplo, o cualquier otro criterio (stock, por ejemplo)
      * 3- Dado el id de un producto, recupere el producto con su presentacion correspondiente
      * 
-     * Para implementar los metodos anteriores vamos a utilizar el lenguaje HQL 
-     * (Hibernate Query Language), que es muy similar el SQL pero lo que se consulta son 
-     * las entidades, en lugar de las tablas de la base de datos
+     * Para implementar los metodos anteriores vamos a utilizar el lenguaje HQL (Hibernate Query Language), que es muy similar el SQL pero lo que se consulta son las entidades, en lugar de las tablas de la base de datos
      */
 
     @SuppressWarnings("null")
@@ -43,8 +37,7 @@ public interface ProductoDao extends JpaRepository<Producto, Integer> {
     @Query(value = "select p from Producto p left join fetch p.presentacion")
     public List<Producto> findAll(Sort sort);
 
-    // 3- Metodo que dado el id de un producto, me recupera el producto
-    // con su presentacion correspondiente
+    // 3- Metodo que dado el id de un producto, me recupera el producto con su presentacion correspondiente
     @Query(value = "select p from Producto p left join fetch p.presentacion where p.id = :id")
     public Producto findById(int id);
 
