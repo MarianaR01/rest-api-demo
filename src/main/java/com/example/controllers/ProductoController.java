@@ -2,10 +2,15 @@ package com.example.controllers;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.entities.Producto;
@@ -37,11 +42,42 @@ public class ProductoController {
      * https://www.w3schools.com/tags/ref_httpmessages.asp
      * 
      */
-    @GetMapping
-    public ResponseEntity<List<Producto>> findAll() {
 
-        List<Producto> productos = productoService.findAll();
-        
+    /* 
+     * El metodo siguiente va a responder a una peticion (request) del tipo:
+     * 
+     * http://localhost:8080/productos?page=0&size=3
+     * 
+     * Donde los parametros page y size seran utilizados para la paginacion, y no seran requeridos, es decir, que no son obligatorios que se suministren. Y en caso de NO ser suministrados (page y size), los productos se van a devolver ordenados.
+     */
+
+    @GetMapping
+    public ResponseEntity<List<Producto>> findAll(
+        @RequestParam(name = "page", required = false) Integer page,
+        @RequestParam(name = "size", required = false) Integer size) {
+
+            Sort sort = Sort.by("name");
+            List<Producto> productos;
+
+        // Comprobar si en la peticion vienen los parametros page y size lo cual indicaria que tenemos que devolver el listado de productos paginados
+
+        if (page != null && size != null) {
+
+            Pageable pageable = PageRequest.of(page, size, sort);
+
+            Page<Producto> pageProductos = productoService.findAll(pageable);
+
+            // El listado de los productos hay que extraerlo del Page de Producto
+
+            productos = pageProductos.getContent();
+            
+        } else {
+
+            // Devolver los productos ordenados, sin paginacion
+
+            productos = productoService.findAll(sort);
+        }
+
         return new ResponseEntity<List<Producto>>(productos, HttpStatus.OK);
     }
 
