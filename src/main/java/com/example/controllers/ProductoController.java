@@ -1,14 +1,22 @@
 package com.example.controllers;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import org.springframework.dao.DataAccessException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -16,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.entities.Producto;
 import com.example.services.ProductoService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -81,6 +90,64 @@ public class ProductoController {
         return new ResponseEntity<List<Producto>>(productos, HttpStatus.OK);
     }
 
+    /* 
+     * El metodo que persiste (guarda) un producto que se recibe en formato JSON, y ademas valida que el producto este bien formado, es decir, que los campos del JSON estan en el formato esperado y tengan los valores correctos.
+     */
 
+     @PostMapping
+     public ResponseEntity<Map<String, Object>> saveProducto(@Valid @RequestBody Producto producto, BindingResult results) {
+
+        ResponseEntity<Map<String, Object>> responseEntity = null;
+
+        Map<String, Object> responseAsMap = new HashMap<>();
+
+        // Comprobar si el producto recibido en el cuerpo tiene errores
+
+        if (results.hasErrors()) {
+
+            // Recuperar todos los errores que tiene el producto
+
+            List<ObjectError> objectErrors = results.getAllErrors();
+
+            // Hay que recorrer la lista de ObjectError para recuperar los mensajes de error por defecto que le voy a mostrar al cliente que ha hecho la peticion, es decir, que ha enviado el producto mal formado.
+
+            // Los mensajes de error tienen que ser almacenados en una lista donde cada elemento de la lista sea un String.
+
+            List<String> mensajeError = new ArrayList<>();
+
+            objectErrors.stream().forEach(objectError -> mensajeError.add(objectError.getDefaultMessage()));
+
+            responseAsMap.put("errores", mensajeError);
+            responseAsMap.put("producto", producto);
+
+            responseEntity = new ResponseEntity<Map<String, Object>>(responseAsMap, HttpStatus.BAD_REQUEST);
+
+            return responseEntity;
+            
+        }
+
+        /* 
+         * Si no hay errores vamos a persistir (guardar) el producto recibido y devolver informacion al respecto como se requiere para una API REST
+         */
+
+         try {
+
+            Producto productoGuardado = productoService.save(producto);
+            String mensaje = "El producto ha sido creado exitosamente";
+            responseAsMap.put("mensaje", mensaje);
+            responseAsMap.put("producto", productoGuardado);
+            responseEntity = new ResponseEntity<Map<String, Object>>(responseAsMap, HttpStatus.CREATED);
+
+         } catch (DataAccessException e) {
+
+            String errorMessage = "El producto no se ha podido crear y la causa mas probable " + e.getMostSpecificCause();
+            responseAsMap.put("error", errorMessage);
+            responseEntity = new ResponseEntity<Map<String,Object>>(responseAsMap, HttpStatus.INTERNAL_SERVER_ERROR);
+
+         }
+
+        return responseEntity;
+
+     }
 
 }
