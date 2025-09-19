@@ -15,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,6 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.entities.Producto;
 import com.example.services.ProductoService;
 
+import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -95,6 +97,7 @@ public class ProductoController {
      */
 
      @PostMapping
+     @Transactional
      public ResponseEntity<Map<String, Object>> saveProducto(@Valid @RequestBody Producto producto, BindingResult results) {
 
         ResponseEntity<Map<String, Object>> responseEntity = null;
@@ -149,5 +152,48 @@ public class ProductoController {
         return responseEntity;
 
      }
+
+     /* 
+      * Metodo que recupera un producto por su id.
+
+      Responde a una peticion (request) del tipo:
+      http://localhost:8080/productos/1 
+      Donde el numero 1 del final seria el id del producto
+      */
+    
+      @GetMapping("/{id}")      
+      public ResponseEntity<Map<String, Object>> findProductById(@PathVariable Integer id){
+
+        ResponseEntity<Map<String, Object>> responseEntity = null;
+        var responseAsMap = new HashMap<String, Object>();
+
+        try {
+
+            Producto producto = productoService.findById(id);
+            if (producto != null) {
+
+                String successMessage = "Se ha encontrado el producto con id " + id;
+                responseAsMap.put("mensaje", successMessage);
+                responseAsMap.put("producto", producto);
+                responseEntity = new ResponseEntity<Map<String,Object>>(responseAsMap, HttpStatus.OK);
+                
+            } else {
+
+                String notFoundMessage = "El producto con id " + id + ", no ha sido encontrado";
+                responseAsMap.put("mensaje", notFoundMessage);
+                responseEntity = new ResponseEntity<Map<String,Object>>(responseAsMap, HttpStatus.NOT_FOUND);
+            }
+            
+        } catch (DataAccessException e) {
+            
+            String errorMessage = "Error grave y la causa mas probable es: " + e.getMostSpecificCause().getMessage();
+
+            responseAsMap.put("mensaje", errorMessage);
+            responseEntity = new ResponseEntity<Map<String,Object>>(responseAsMap, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+
+        return responseEntity;
+
+      }
 
 }
