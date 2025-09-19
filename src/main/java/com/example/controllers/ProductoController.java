@@ -28,6 +28,8 @@ import com.example.services.ProductoService;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.PutMapping;
+
 
 /**
  * La anotacion @RestController es para que todos los metodos que van a ser creados dentro de este controlador y reciben peticiones a través del protocolo HTTP, mediante los verbos correspondientes (GET, POST, PUT, DELETE, PATCH, ect.) devuelvan o reciban datos en formato de JSON (JavaScript Object Notation)
@@ -143,7 +145,7 @@ public class ProductoController {
 
          } catch (DataAccessException e) {
 
-            String errorMessage = "El producto no se ha podido crear y la causa mas probable " + e.getMostSpecificCause();
+            String errorMessage = "El producto no se ha podido crear y la causa mas probable es: " + e.getMostSpecificCause();
             responseAsMap.put("error", errorMessage);
             responseEntity = new ResponseEntity<Map<String,Object>>(responseAsMap, HttpStatus.INTERNAL_SERVER_ERROR);
 
@@ -195,5 +197,75 @@ public class ProductoController {
         return responseEntity;
 
       }
+
+      /* 
+       * Metodo que actualiza (update) un producto dado el id del mismo.
+       * 
+       * Es basicamente igual al metodo que persiste el producto.
+       * Respondera a una peticion del tipo siguiente, por ejemplo:
+       * 
+       * http://localhost:8080/productos/3
+       * 
+       * Y no habra ambiguedad con el metodo de buscar un producto por el id, porque el verbo utilizado del protocolo HTTP sera diferente, PUT en este caso.
+       * 
+       */
+
+       @PutMapping("/{id}")
+       @Transactional
+       public ResponseEntity<Map<String, Object>> updateProducto(@Valid @RequestBody Producto producto, BindingResult results, @PathVariable Integer id) {
+
+        ResponseEntity<Map<String, Object>> responseEntity = null;
+
+        Map<String, Object> responseAsMap = new HashMap<>();
+
+        // Comprobar si el producto recibido en el cuerpo tiene errores
+
+        if (results.hasErrors()) {
+
+            // Recuperar todos los errores que tiene el producto
+
+            List<ObjectError> objectErrors = results.getAllErrors();
+
+            // Hay que recorrer la lista de ObjectError para recuperar los mensajes de error por defecto que le voy a mostrar al cliente que ha hecho la peticion, es decir, que ha enviado el producto mal formado.
+
+            // Los mensajes de error tienen que ser almacenados en una lista donde cada elemento de la lista sea un String.
+
+            List<String> mensajeError = new ArrayList<>();
+
+            objectErrors.stream().forEach(objectError -> mensajeError.add(objectError.getDefaultMessage()));
+
+            responseAsMap.put("errores", mensajeError);
+            responseAsMap.put("producto", producto);
+
+            responseEntity = new ResponseEntity<Map<String, Object>>(responseAsMap, HttpStatus.BAD_REQUEST);
+
+            return responseEntity;
+            
+        }
+
+        /* 
+         * Si no hay errores vamos a actualizar el producto recibido y devolver informacion al respecto como se requiere para una API REST
+         */
+
+         try {
+
+            producto.setId(id);
+            Producto productoModificado = productoService.save(producto);
+            String mensaje = "El producto ha sido modificado exitosamente";
+            responseAsMap.put("mensaje", mensaje);
+            responseAsMap.put("producto", productoModificado);
+            responseEntity = new ResponseEntity<Map<String, Object>>(responseAsMap, HttpStatus.OK);
+
+         } catch (DataAccessException e) {
+
+            String errorMessage = "El producto no se ha podido modificar y la causa mas probable es: " + e.getMostSpecificCause();
+            responseAsMap.put("error", errorMessage);
+            responseEntity = new ResponseEntity<Map<String,Object>>(responseAsMap, HttpStatus.INTERNAL_SERVER_ERROR);
+
+         }
+
+        return responseEntity;
+
+     }
 
 }
