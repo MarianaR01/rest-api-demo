@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.ObjectError;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -268,4 +269,33 @@ public class ProductoController {
 
      }
 
+     /* 
+      * Metodo para eliminar un producto dado el id
+      */
+
+      @DeleteMapping("/{id}")
+      @Transactional
+      public ResponseEntity<Map<String, Object>> deleteProducto(@PathVariable Integer id){
+
+        ResponseEntity<Map<String, Object>> responseEntity = null;
+        var responseAsMap = new HashMap<String, Object>();
+
+        try {
+
+            productoService.delete(productoService.findById(id));
+            String successMessage = "El producto con id " + id + ", ha sido eliminado";
+            responseAsMap.put("mensaje", successMessage);
+            responseEntity = new ResponseEntity<Map<String,Object>>(responseAsMap, HttpStatus.OK);
+            
+        } catch (DataAccessException e) {
+            
+            String errorMessage = "No ha podido ser eliminado el producto cuyo id es: " + id + ", siendo la causa mas probable: " + e.getMostSpecificCause().getMessage();
+            responseAsMap.put("mensaje", errorMessage);
+            responseEntity = new ResponseEntity<Map<String,Object>>(responseAsMap, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+
+        return responseEntity;
+
+      }
+      
 }
