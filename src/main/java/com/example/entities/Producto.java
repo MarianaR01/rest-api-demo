@@ -53,4 +53,6 @@ public class Producto implements Serializable {
     @ManyToOne(fetch = FetchType.LAZY)
     @JsonIgnoreProperties({"hibernateLazyInitializer","handler"})
     private Presentacion presentacion;
+
+    private String imagenProducto;
 }

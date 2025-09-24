@@ -1,5 +1,6 @@
 package com.example.controllers;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -21,10 +22,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.example.entities.Producto;
+import com.example.model.FileUploadResponse;
 import com.example.services.ProductoService;
+import com.example.utilities.FileUploadUtil;
 
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
@@ -45,6 +50,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 public class ProductoController {
 
     private final ProductoService productoService;
+    private final FileUploadUtil fileUploadUtil;
 
     // Metodo que devuelve un listado de todos los productos, con su presentacion, en formato JSON
 
@@ -99,9 +105,9 @@ public class ProductoController {
      * El metodo que persiste (guarda) un producto que se recibe en formato JSON, y ademas valida que el producto este bien formado, es decir, que los campos del JSON estan en el formato esperado y tengan los valores correctos.
      */
 
-     @PostMapping
+     @PostMapping (consumes = "multipart/form-data")
      @Transactional
-     public ResponseEntity<Map<String, Object>> saveProducto(@Valid @RequestBody Producto producto, BindingResult results) {
+     public ResponseEntity<Map<String, Object>> saveProducto(@Valid @RequestPart Producto producto, BindingResult results, @RequestPart(name = "file", required = false) MultipartFile file) throws IOException {
 
         ResponseEntity<Map<String, Object>> responseEntity = null;
 
@@ -134,7 +140,31 @@ public class ProductoController {
 
         /* 
          * Si no hay errores vamos a persistir (guardar) el producto recibido y devolver informacion al respecto como se requiere para una API REST
+         * 
+         * Comprobando previamente si me han enviado la imagen del producto, es decir, el file en el cuerpo de la peticion.
          */
+
+         if (!file.isEmpty()) {
+            
+            /* 
+             * Para gestionar el archivo de imagen recibido, vamos a crear un componente en un paquete llamado com.example.utilities, y en dicho componente crearemos un metodo que se encargara de guardar el archivo en una carpeta especifica del servidor (Files_upload), y devolver un codigo de 8 caracteres alfanumericos (letras y numeros) generado automaticamente. 
+             */
+
+             String fileCode = fileUploadUtil.saveFile(file.getOriginalFilename(), file);
+
+             // Asociar el nombre del archivo recibido con la propiedad imagenProducto de la entidad Producto
+
+             producto.setImagenProducto(fileCode + "-" + file.getOriginalFilename());
+
+             /* 
+              * Hay que proporcionar informacion respecto a la imagen guardada, para lo cual, en un paquete, que podria ser model (com.example.model), vamos a crear un Record FileUploadResponse
+              */
+
+              FileUploadResponse fileUploadResponse = new FileUploadResponse(fileCode + "-" + file.getOriginalFilename(), "/productos/fileDownload/" + fileCode, file.getSize());
+
+              responseAsMap.put("Informacion de la imagen", fileUploadResponse);
+
+         }
 
          try {
 
