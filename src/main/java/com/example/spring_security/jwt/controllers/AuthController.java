@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -44,6 +46,8 @@ public class AuthController {
     private final RoleRepository roleRepository;
     private final PasswordEncoder encoder;
     private final JwtUtils jwtUtils;
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(AuthController.class);
 
     @PostMapping("/signup")
     public ResponseEntity<?> registerUser( @Valid @RequestBody SignupRequest signupRequest, BindingResult validationResults) {
@@ -89,11 +93,13 @@ public class AuthController {
 
                     case "admin": Role adminRole = roleRepository.findByName(ERole.ROLE_ADMIN)
                                         .orElseThrow(() -> new RuntimeException("Error: Role is not found"));
+                        roles.add(adminRole);
                         
                         break;
                 
                     default: Role userRole = roleRepository.findByName(ERole.ROLE_USER)
                                     .orElseThrow(() -> new RuntimeException("Error: Role not found"));
+                        roles.add(userRole);
                         break;
 
                 }
@@ -125,6 +131,9 @@ public class AuthController {
         List<String> roles = userDetails.getAuthorities().stream()
             .map(item -> item.getAuthority())
             .collect(Collectors.toList());
+
+        // Mostrar por la consola los roles
+        LOGGER.info("Roles del usuario: " + roles);
 
         return ResponseEntity.ok(new JwtResponse(
             jwt,

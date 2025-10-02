@@ -1,5 +1,6 @@
 package com.example.spring_security.jwt.models;
 
+import java.util.HashSet;
 import java.util.Set;
 
 import jakarta.persistence.Entity;
@@ -52,6 +53,8 @@ public class User {
     @JoinTable(name = "user_roles", 
         joinColumns = @JoinColumn(name = "user_id"),
             inverseJoinColumns = @JoinColumn(name = "role_id"))
-    private Set<Role> roles;
+
+    @Builder.Default
+    private Set<Role> roles = new HashSet<>();
 
 }

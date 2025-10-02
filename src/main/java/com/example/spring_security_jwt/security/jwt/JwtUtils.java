@@ -1,6 +1,7 @@
 package com.example.spring_security_jwt.security.jwt;
 
 import java.security.Key;
+import java.util.Date;
 
 import javax.crypto.SecretKey;
 
@@ -34,7 +35,12 @@ public class JwtUtils {
 
         UserDetailsImpl userPrincipal = (UserDetailsImpl) authentication.getPrincipal();
 
-        return null;
+        return Jwts.builder()
+            .subject(userPrincipal.getUsername())
+            .issuedAt(new Date())
+            .expiration(new Date((new Date()).getTime() + jwExpirationMs))
+            .signWith(key())
+            .compact();
     }
 
     private Key key() {
