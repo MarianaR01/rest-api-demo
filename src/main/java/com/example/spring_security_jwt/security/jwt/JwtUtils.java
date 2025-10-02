@@ -20,9 +20,9 @@ import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 
 @Component
-public class JwUtils {
+public class JwtUtils {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(JwUtils.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(JwtUtils.class);
 
     @Value("${demo.app.jwtSecret}")
     private String jwSecret;

@@ -16,6 +16,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -77,6 +78,7 @@ public class ProductoController {
      */
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN') or hasRole('USER')")
     public ResponseEntity<List<Producto>> findAll(
         @RequestParam(name = "page", required = false) Integer page,
         @RequestParam(name = "size", required = false) Integer size) {
@@ -112,6 +114,7 @@ public class ProductoController {
 
      @PostMapping (consumes = "multipart/form-data")
      @Transactional
+     @PreAuthorize("hasRole('ADMIN')")
      public ResponseEntity<Map<String, Object>> saveProducto(@Valid @RequestPart Producto producto, BindingResult results, @RequestPart(name = "file", required = false) MultipartFile file) throws IOException {
 
         ResponseEntity<Map<String, Object>> responseEntity = null;
@@ -199,7 +202,8 @@ public class ProductoController {
       Donde el numero 1 del final seria el id del producto
       */
     
-      @GetMapping("/{id}")      
+      @GetMapping("/{id}")   
+      @PreAuthorize("hasRole('ADMIN') or hasRole('USER')")   
       public ResponseEntity<Map<String, Object>> findProductById(@PathVariable Integer id){
 
         ResponseEntity<Map<String, Object>> responseEntity = null;
@@ -248,6 +252,7 @@ public class ProductoController {
 
        @PutMapping("/{id}")
        @Transactional
+       @PreAuthorize("hasRole('ADMIN')") 
        public ResponseEntity<Map<String, Object>> updateProducto(@Valid @RequestBody Producto producto, BindingResult results, @PathVariable Integer id) {
 
         ResponseEntity<Map<String, Object>> responseEntity = null;
@@ -310,6 +315,7 @@ public class ProductoController {
 
       @DeleteMapping("/{id}")
       @Transactional
+      @PreAuthorize("hasRole('ADMIN')") 
       public ResponseEntity<Map<String, Object>> deleteProducto(@PathVariable Integer id){
 
         ResponseEntity<Map<String, Object>> responseEntity = null;
@@ -338,6 +344,7 @@ public class ProductoController {
        */
 
        @GetMapping("/fileDownload/{fileCode}")
+       @PreAuthorize("hasRole('ADMIN') or hasRole('USER')") 
        public ResponseEntity<?> downloadFile(@PathVariable String fileCode) {
 
         Resource resource = null;
