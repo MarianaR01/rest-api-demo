@@ -42,7 +42,7 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
-    private final PasswordEncoder passwordEncoder;
+    private final PasswordEncoder encoder;
     private final JwtUtils jwtUtils;
 
     @PostMapping("/signup")
@@ -68,7 +68,7 @@ public class AuthController {
         User user = User.builder()
             .username(signupRequest.getUsername())
             .email(signupRequest.getEmail())
-            .password(signupRequest.getPassword())
+            .password(encoder.encode(signupRequest.getPassword()))
             .build();
 
         Set<String> strRoles = signupRequest.getRole();
